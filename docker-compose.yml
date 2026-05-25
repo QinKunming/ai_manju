@@ -1,0 +1,35 @@
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      - LLM_PROVIDER=${LLM_PROVIDER:-openai}
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - VIDEO_PROVIDER=${VIDEO_PROVIDER:-mock}
+      - JIMENG_API_KEY=${JIMENG_API_KEY}
+      - JIMENG_API_SECRET=${JIMENG_API_SECRET}
+      - KLING_API_KEY=${KLING_API_KEY}
+      - TTS_PROVIDER=${TTS_PROVIDER:-volcengine}
+    volumes:
+      - ./data/videos:/data/videos
+      - /tmp/manga_drama:/tmp/manga_drama
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+networks:
+  default:
+    name: ai_manga_drama_network
